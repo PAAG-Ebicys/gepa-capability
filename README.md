@@ -2,12 +2,13 @@
 
 GEPA Capability ayuda a mejorar **instrucciones**, no los pesos de un modelo. Toma una Skill o una política de decisión JEV, la ejecuta sobre casos aprobados, propone variantes de su texto y compara los resultados con el original. El resultado es una recomendación con evidencia; el original no se reemplaza automáticamente.
 
-Se usa desde un agente que pueda leer skills y ejecutar comandos, como Codex, Claude Code, OpenCode o Pi. El paquete `gepa-capability` aporta el motor Python, la CLI `gepa` y un servidor MCP opcional. Las cuatro skills guían al agente por el recorrido:
+Se usa desde un agente que pueda leer skills y ejecutar comandos, como Codex, Claude Code, OpenCode o Pi. El paquete `gepa-capability` aporta el motor Python, la CLI `gepa` y un servidor MCP opcional. Las cinco skills guían al agente por el recorrido:
 
 | Skill | Para qué sirve | Resultado |
 | --- | --- | --- |
 | `setup-gepa` | Instalar o diagnosticar el motor y las conexiones a modelos | Entorno comprobado |
 | `prepare-gepa-experiment` | Definir el original, los casos y cómo se puntúan; previsualizar y pedir aprobación | Dataset aprobado `ds-…` |
+| `preflight-gepa-experiment` | Verificar la preparación y el entorno antes de iniciar o reintentar | Informe con comprobaciones y bloqueos |
 | `optimize-with-gepa` | Elegir los modelos y límites de **esta corrida**, buscar variantes y seguir el trabajo | Trabajo `job-…` con candidatos evaluados |
 | `review-gepa-results` | Comparar original y candidatos, examinar casos y decidir si exportar | Recomendación y, si se solicita, una copia exportada |
 
@@ -20,7 +21,7 @@ Original + casos con respuesta esperada
  Preparar → previsualizar → aprobar el dataset
               │
               ▼
- Elegir conexiones y límites → búsqueda GEPA
+ Elegir conexiones y límites → comprobar → búsqueda GEPA
               │
               ▼
  Revisar evidencia → conservar o exportar una variante
@@ -58,7 +59,7 @@ Tras instalar, recarga el agente y pide «configura GEPA». Los modelos concreto
 
 ### Claude Code
 
-Desde la raíz del proyecto, instala el motor y las cuatro skills:
+Desde la raíz del proyecto, instala el motor y las cinco skills:
 
 ```bash
 uv tool install "git+https://github.com/PAAG-Ebicys/gepa-capability@main" --python 3.12

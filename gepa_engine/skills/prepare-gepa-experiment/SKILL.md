@@ -103,15 +103,30 @@ a su archivo, según «Cambiar casos de un archivo de la persona».
    Resuelve los errores que impiden preparar; un rol global pendiente puede
    elegirse después para la previsualización. Listo cuando el motor puede
    preparar el borrador y conoces qué conexión requiere la previsualización.
-2. **Acordar objetivo y original.** Pregunta qué decisión o tarea falla hoy y qué
-   debe proteger. Después busca plantillas para ese tipo de original
-   (`gepa_template_list {artifact}` o `gepa template list --artifact <tipo> --json`)
-   y, si hay alguna, ofrécela con su `name` y su `description`. Si ninguna
-   sirve, ofrece la plantilla de ejemplo de ese tipo: «Plantillas de ejemplo» en
-   [templates.md](templates.md). Listo cuando
-   tienes el original (la política o la carpeta de la Skill), un `objective` en
-   una o dos frases con las palabras de la persona, y la persona eligió una
-   plantilla o preparar sin ella.
+2. **Facilitar la preparación.** Lee primero la conversación y los materiales
+   disponibles; recupera el objetivo, el original y las respuestas ya dadas.
+   Pregunta solo lo que siga sin responder de estas tres preguntas base:
+   - «¿Cómo harías este proceso normalmente?»
+   - «¿Qué herramientas usas o crees necesarias?»
+   - «¿Requiere alguna fuente de información adicional?»
+
+   Solo si falta una evaluación, gold o referencia equivalente que defina el
+   resultado, añade: «¿Cómo reconocerías un resultado correcto o mejor?».
+   Una respuesta previa cuenta; tener una referencia requiere leerla y comprobar
+   su procedencia. Si la persona desconoce herramientas o fuentes, investiga y
+   propón tú una solución dentro de la autorización vigente.
+
+   Con esas respuestas, investiga las fuentes y herramientas disponibles y
+   propón el artefacto mutable, los casos, el ejecutor, el evaluador, la división
+   de datos y los presupuestos apropiados. La persona aporta su criterio del
+   proceso; tú resuelves el diseño técnico. Vuelve a preguntar únicamente por
+   una ambigüedad humana crítica que no puedas resolver con los materiales o
+   la investigación. Busca plantillas (`gepa_template_list {artifact}` o
+   `gepa template list --artifact <tipo> --json`); recomienda una adecuada o
+   preparar sin ella, consultando [templates.md](templates.md) si corresponde.
+   Listo cuando tienes el original, un `objective` en una o dos frases fieles
+   a la persona y una propuesta concreta de preparación. La aprobación del
+   dataset sigue en el paso 8.
 3. **Reunir los casos** desde sus archivos, celdas pegadas o la conversación.
    Atribuye cada entrada a su origen real: «propuestos por el agente en la
    conversación y confirmados por la persona» para los que redactas tú; el nombre
@@ -151,14 +166,21 @@ a su archivo, según «Cambiar casos de un archivo de la persona».
    archivo de la persona, según «Cambiar casos de un archivo de la persona»).
    Listo cuando `status` es `complete` y la persona confirma que los scores
    tienen sentido caso por caso.
+   Conserva la salida y las identidades de esta previsualización como evidencia
+   reutilizable para [preflight-gepa-experiment](../preflight-gepa-experiment/SKILL.md);
+   acredita solo los eslabones que realmente ejecutó.
 7. **Recomendar con firmeza revisar el dataset completo** (`review.recommendation`).
    Si acepta, muéstrale todos los casos con `gepa dataset show <draftId> --cases`
    por bloques, hasta el último. Listo cuando la persona revisó el último caso o
    decidió, tras la recomendación, aprobar sin revisarlos todos.
 8. **Aprobar** solo tras un sí explícito. `reviewedAllCases: true` (o
    `--reviewed-all`) únicamente si la persona revisó todos los casos. Listo
-   cuando tienes el `datasetId` (`ds-…`): entrégalo a optimize-with-gepa junto
-   con el mismo original. Si la persona quiere repetir esta clase de prueba más
+   cuando tienes el `datasetId` (`ds-…`). En ese momento, llama automáticamente
+   a [preflight-gepa-experiment](../preflight-gepa-experiment/SKILL.md), reutiliza
+   la previsualización y comprueba solo lo que falte. Entrega a optimize-with-gepa
+   el dataset, el mismo original y el informe con sus pendientes o bloqueos;
+   la aprobación del dataset no autoriza lanzar una búsqueda. Si la persona
+   quiere repetir esta clase de prueba más
    adelante, ofrece guardarla como plantilla: «Guardar una plantilla» en
    [templates.md](templates.md).
 9. **Anotar preferencias para la corrida** si la persona quiere decidirlas ya:
@@ -261,6 +283,11 @@ la solicitud: cámbialos allí y di en su `origin` qué cambiaste.
 | `credential-missing` / `role-missing` / `connection-missing` | La previsualización no tiene decisor, ejecutor o juez utilizable | Resolver con setup-gepa |
 
 ## Reglas
+
+- Conserva el gold y las referencias independientes con su procedencia. Una
+  interpretación visual o una salida del propio LLM no reemplaza el gold ni
+  autoriza corregirlo. Si la referencia es ambigua, registra la incertidumbre
+  y resuelve el criterio con la persona antes de sellar la evaluación.
 
 - Cambiar un caso, el original (la política, `SKILL.md` o un recurso), el
   ejecutor, el evaluador (rúbrica, peso o tokens del juez), el adaptador propio,

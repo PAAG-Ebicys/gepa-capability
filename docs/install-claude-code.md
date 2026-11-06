@@ -12,7 +12,7 @@ gepa setup install --host claude-code
 claude
 ```
 
-Si el motor ya está instalado, empieza por `gepa setup install`. El comando copia las cuatro skills en `.claude/skills`, genera su `engine.md` con la ruta del Python instalado y añade `mcpServers.gepa` a `.mcp.json`, conservando los otros servidores. Esa entrada apunta a la configuración `.gepa` de este proyecto.
+Si el motor ya está instalado, empieza por `gepa setup install`. El comando copia las cinco skills en `.claude/skills`, genera su `engine.md` con la ruta del Python instalado y añade `mcpServers.gepa` a `.mcp.json`, conservando los otros servidores. Esa entrada apunta a la configuración `.gepa` de este proyecto.
 
 Las rutas del intérprete son propias de esta máquina. Al compartir el proyecto con otra persona, debe ejecutar el instalador en su equipo para generar sus rutas.
 

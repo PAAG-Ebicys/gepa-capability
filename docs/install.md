@@ -1,6 +1,6 @@
 # Instalar GEPA Capability
 
-GEPA Capability tiene tres piezas: el paquete Python `gepa-capability` (motor y CLI `gepa`), cuatro skills para el agente y un servidor MCP opcional. Instala el motor **una vez en un entorno persistente** y después copia las skills a cada proyecto donde lo usarás. El [README](../README.md) explica qué hace cada pieza y la [guía de uso](flujo.md) sigue un experimento completo.
+GEPA Capability tiene tres piezas: el paquete Python `gepa-capability` (motor y CLI `gepa`), cinco skills para el agente y un servidor MCP opcional. Instala el motor **una vez en un entorno persistente** y después copia las skills a cada proyecto donde lo usarás. El [README](../README.md) explica qué hace cada pieza y la [guía de uso](flujo.md) sigue un experimento completo.
 
 ## Requisitos
 

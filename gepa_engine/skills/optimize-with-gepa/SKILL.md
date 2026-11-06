@@ -130,7 +130,11 @@ evaluador consulta un juez, `judge`).
    aciertos solo cuando la métrica principal es exactitud. Advierte si la meta
    ya la cumple el original: eso puede parar la búsqueda inmediatamente.
    Listo cuando la persona conoce los modelos y límites efectivos del trabajo.
-4. **Iniciar el trabajo.** Los errores de preparación llegan antes de gastar
+4. **Comprobar e iniciar el trabajo.** Aplica o reutiliza
+   [preflight-gepa-experiment](../preflight-gepa-experiment/SKILL.md) con los
+   modelos y límites elegidos. Reutiliza la evidencia vigente y comprueba
+   solo el delta. Resuelve los bloqueos críticos y conserva el informe antes
+   del arranque autorizado. Los errores de preparación llegan antes de gastar
    presupuesto como `{"error", "code"}` (en la tool, o en stdout con `--json`).
    Decide por el `code`, explícalo y corrige con la persona:
    - con prepare-gepa-experiment: `dataset-not-approved`, `artifact-not-approved`,
@@ -171,7 +175,9 @@ evaluador consulta un juez, `judge`).
      - `final-retry`: cerrar con los candidatos ya validados; solo se usa la
        prueba reservada si alguno supera al original.
 
-     Reintenta con el `kind` que elija. Con `search-state-missing`,
+     Antes del reintento autorizado, aplica o reutiliza el mismo
+     [preflight](../preflight-gepa-experiment/SKILL.md), atendiendo al checkpoint
+     y a cualquier operación incierta. Reintenta con el `kind` que elija. Con `search-state-missing`,
      `search-state-damaged` o `search-state-mismatch` no se puede continuar:
      ofrece cerrar con lo validado o crear un trabajo nuevo. Con
      `search-not-recoverable`, crea un trabajo nuevo con la misma
@@ -198,6 +204,11 @@ evaluador consulta un juez, `judge`).
    decisión aparte de la persona.
 
 ## Reglas
+
+- Antes de trasladar un trabajo o cambiar su adaptador, evaluación o entorno de
+  ejecución, aplica el [preflight](../preflight-gepa-experiment/SKILL.md) al delta
+  afectado. Consultar estado, cancelar o revisar resultados conserva su flujo
+  habitual sin activar esa comprobación.
 
 - Las credenciales viven solo en las conexiones de setup-gepa.
 - Cuando se ejecuta, `test` comprueba la selección ya hecha por validación; una
