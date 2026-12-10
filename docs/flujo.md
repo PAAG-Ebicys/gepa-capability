@@ -1,6 +1,6 @@
 # Recorrido: del ejemplo a la decisión
 
-Esta guía explica las cuatro skills desde la perspectiva de quien prepara un experimento. Para instalar el motor, ve a [Instalación](install.md).
+Esta guía explica las cinco skills desde la perspectiva de quien prepara un experimento. Para instalar el motor, ve a [Instalación](install.md).
 
 ## 1. Configurar lo necesario
 
@@ -15,6 +15,8 @@ Esta guía explica las cuatro skills desde la perspectiva de quien prepara un ex
 | «pon una alarma a las cinco» | `alarm_set` |
 
 El ejecutor ve la entrada, la pregunta y las opciones de la política; **no ve la respuesta esperada**. El evaluador compara su elección con esa respuesta. Una Skill puede usar comprobaciones de archivos o una rúbrica, según la tarea. El agente presenta recuentos, procedencia, criterios y una previsualización del original; la persona aprueba explícitamente la versión que quiere usar. La aprobación devuelve un ID `ds-…`.
+
+Con el ID aprobado, `preflight-gepa-experiment` reutiliza la previsualización y comprueba lo que falte. Antes de arrancar o reintentar, `optimize-with-gepa` verifica si cambiaron el entorno, la evaluación o el adaptador y revisa los bloqueos detectados.
 
 | Partición | Papel | ¿Puede guiar la búsqueda? |
 | --- | --- | --- |

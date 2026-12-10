@@ -16,7 +16,7 @@ from .config import PROJECT_HOME, write_json_atomic
 
 MODULE_ARGS = ["-m", "gepa_engine"]
 ENGINE_NOTE = "engine.md"  # written next to each installed SKILL.md: how to reach this installation's engine
-SKILLS = ("setup-gepa", "prepare-gepa-experiment", "optimize-with-gepa", "review-gepa-results")
+SKILLS = ("setup-gepa", "prepare-gepa-experiment", "preflight-gepa-experiment", "optimize-with-gepa", "review-gepa-results")
 
 HOSTS: dict[str, dict[str, Any]] = {
     "claude-code": {"project": ".claude/skills", "user": ".claude/skills", "mcp": "mcp-json"},
