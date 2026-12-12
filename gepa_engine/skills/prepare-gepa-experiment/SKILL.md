@@ -133,8 +133,10 @@ a su archivo, según «Cambiar casos de un archivo de la persona».
    de un benchmark, solo cuando importas sus archivos. Decide qué comprobaciones
    son obligatorias según «Comprobaciones obligatorias». Para cambiar casos de un
    archivo de la persona, sigue «Cambiar casos de un archivo de la persona».
-   Listo cuando cada entrada tiene su archivo o su `origin` y cada comprobación
-   tiene decidida su marca.
+   Detecta preguntas duplicadas por contenido y contexto antes de dividir.
+   Conserva las variantes justificadas juntas y distingue las repeticiones
+   de medición de los casos únicos. Listo cuando cada entrada tiene su archivo
+   o su `origin` y cada comprobación tiene decidida su marca.
 4. **Preparar** y leer `issues`. Cada `error` bloquea: corrígelo con la persona
    (en un caso de sus archivos, según «Cambiar casos de un archivo de la
    persona») y vuelve a preparar. Explica cada `warning` y deja que la persona
@@ -169,6 +171,9 @@ a su archivo, según «Cambiar casos de un archivo de la persona».
    Conserva la salida y las identidades de esta previsualización como evidencia
    reutilizable para [preflight-gepa-experiment](../preflight-gepa-experiment/SKILL.md);
    acredita solo los eslabones que realmente ejecutó.
+   Para la [entrega al proponente](../preflight-gepa-experiment/checks.md#entrega-al-proponente),
+   identifica qué debe explicar el evaluador y qué falta comprobar en la
+   solicitud de reflexión. Aprovecha un fallo de entrenamiento si existe.
 7. **Recomendar con firmeza revisar el dataset completo** (`review.recommendation`).
    Si acepta, muéstrale todos los casos con `gepa dataset show <draftId> --cases`
    por bloques, hasta el último. Listo cuando la persona revisó el último caso o
@@ -207,6 +212,10 @@ según lo que significa cada una, aunque la persona no lo pida:
   ver compensado por el resto: el archivo o el dato que pidió, un formato que
   otro programa lee.
 - Deja sin marcar la que mide un aspecto que el resto puede compensar.
+- Si hay citas opcionales, su ausencia no penaliza. Evalúa las emitidas según
+  el criterio acordado. Distingue una contradicción de un respaldo indeterminado
+  por falta de evidencia accesible. Acuerda cómo puntuar esa incertidumbre
+  antes de sellar, sin convertirla automáticamente en acierto o error.
 - Conserva las marcas que ya traen los casos. Si una te parece de más, díselo
   a la persona.
 - Con una plantilla, parte de lo que su guía de casos (`cases.guide`) explica

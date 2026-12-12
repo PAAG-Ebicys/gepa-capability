@@ -17,6 +17,64 @@ cambio o fallo. Reutiliza evidencia vigente; no es una suite obligatoria.
 | Duplicado conocido presentado como propuesta nueva | Hay cambio respecto al padre, pero la misma receta y contexto ya tienen resultado | Compara la identidad canónica del artefacto y el contexto de evaluación con el historial. Distingue un control o reuso justificado de una repetición sin información nueva. Reutiliza el resultado y señala la repetición improductiva; comprueba el feedback y las alternativas del proponente sin exigir que cada candidato mejore ni imponer una parada nueva. |
 | Meta o versión espuria | NaN/inf satisface predicado; misma etiqueta con otro código o datos | Comprueba finitud, sentido de mejora, escala y contrato de parada. Vincula versiones/hashes efectivos de código, GEPA, adaptador, evaluador, modelo y datos; revalida solo lo afectado. |
 
+## Entrega al proponente
+
+Para cada vía de reflexión, reutiliza el primer fallo representativo de
+`train` ya expuesto o un control sintético equivalente. Coteja el caso y el
+artefacto ejecutados con la **solicitud final** que recibe el proponente tras
+plantillas, serialización, límites y recortes. Comprueba estos tres puntos.
+
+- El objetivo, el componente editable efectivo (prompt, política o instrucciones)
+  y la entrada pertinente, incluido el contexto fijo que condicionó ese paso.
+- La salida o acción observada frente al resultado esperado, comprobación o
+  rúbrica disponible, el criterio de puntuación y la discrepancia concreta.
+  Un score con «incorrecto» deja sin explicar qué corregir.
+- El paso afectado y la evidencia mínima para decidir qué cambiar. Si influyen,
+  incluye la herramienta, argumentos pertinentes, resultado o error, reintentos
+  y latencia frente al límite. Distingue evidencia ausente, disponible y
+  utilizada solo cuando lo acrediten los registros. Si se desconoce la causa,
+  marca el diagnóstico como indeterminado.
+
+Usa solo datos autorizados y minimizados. Excluye datos privados, secretos,
+razonamiento interno y casos de `val` o `test` de la reflexión. Mantén el esperado
+fuera del alcance del ejecutor y del artefacto propuesto.
+
+Si hay duda sobre la transmisión, compara sin inferencia dos mensajes del
+formateador real. Por ejemplo, fija entrada, componente y salida 235 y cambia
+solo el esperado de 100 a 200, con el mismo fallo de igualdad. Si hay riesgo
+de recorte, repite con un prefijo común largo y la única diferencia al final,
+más allá del límite sospechado. Adapta el contraste al criterio disponible.
+Debe poder identificarse en cada mensaje qué se esperaba y dónde difiere,
+aunque ambos puntúen igual. Un cambio de ID o hash por sí solo no basta.
+
+Registra por vía versiones, caso o control, campos presentes, pérdidas e impacto,
+con un puntero seguro a la evidencia. Separa lo preparado de lo entregado porque
+la vista del caso y la prueba del formateador no acreditan recepción. Si se
+pierde información decisiva, bloquea la vía afectada hasta corregirla y repetir
+ese control. Para lo observable solo al ejecutar, aplica el paso 4 del preflight.
+
+## Variabilidad
+
+1. Empareja original y candidato por caso y partición. Comprueba que solo
+   varíe el componente previsto. Para el mismo artefacto (incluida la semilla
+   inicial idéntica al original), reutiliza la línea base si coinciden entradas,
+   fuentes, permisos, herramientas, versiones, modelos, muestreo, límites y evaluación,
+   y la integración lo permite. Si el motor vuelve a medir, registra el coste
+   y aprovecha esa observación. Una respuesta en caché no es otra medición.
+2. Contrasta el cambio por caso con la dispersión ya observada al repetir cada
+   artefacto. Informa cuántas observaciones independientes hay y, según la
+   métrica, rango o desacuerdos. Localiza la primera divergencia observable
+   entre acción, evidencia, salida y veredicto. Una semilla fija no garantiza
+   estabilidad. Si falta contraste o la variación puede explicar la diferencia,
+   comunica el resultado observado y deja la atribución indeterminada.
+3. Solo si puede cambiar la decisión, plantea un control pareado mínimo de
+   original y candidato sobre los mismos casos ya expuestos de entrenamiento
+   o validación. Ejecútalo solo con autorización. Fija de antemano qué resultado
+   decidiría y la cota de llamadas y tiempo dentro del presupuesto autorizado.
+   Evita replicar la batería completa o duplicar preguntas en el dataset.
+   Conserva aparte el control, sin tocar la prueba reservada ni recalcular
+   la recomendación oficial.
+
 ## Traslado, procesos o I/O externos
 
 Aplica estas filas solo cuando el experimento utilice esas fronteras.

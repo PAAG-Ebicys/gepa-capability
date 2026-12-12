@@ -118,6 +118,9 @@ ejecuta) se leen desde `task.adapter_dir`, no se importan.
   (nombre → true/false o número), `requirementsMet`, `taskSuccess` y `error`.
   Con `requirementsMet: false` el score es 0: un requisito obligatorio
   incumplido no se compensa.
+  En `evaluate`, incluye en `feedback` el contraste útil que no llegue por
+  otra vía al proponente. Guardar el esperado en `case` o los pasos en
+  `steps` no garantiza su [entrega](../preflight-gepa-experiment/checks.md#entrega-al-proponente).
 - Si un caso puede marcar una comprobación como obligatoria, nombra la marca
   en `input.description` y su efecto en `evaluation.rule`, como
   `python-tests`: ahí la busca el agente que prepara los casos

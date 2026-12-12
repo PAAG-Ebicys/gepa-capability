@@ -15,6 +15,7 @@ import importlib.util
 import math
 import os
 import platform
+import random
 import subprocess
 import sys
 import time
@@ -32,6 +33,7 @@ from .encoding import storable
 from .errors import ContractError, JobError, Stop
 from .evaluation import JUDGE_ROLE, JudgeError
 from .providers import ModelGateway, ProviderError
+from .reflection_contract import checked_messages
 from .review import ROLE_NAMES, ReviewError, build as build_review, stored_artifact
 from .storage import Storage
 
@@ -59,7 +61,8 @@ SEARCH_STATE_FORMAT = "gepa-search-state-v1"  # what the engine keeps in each GE
 # evidence, but a module loaded with the run is fingerprinted with it); any change yields a different fingerprint.
 # An approval holds only for its own adapter's modules (``Adapter.modules``), the code that ran its preview.
 FINGERPRINTED_MODULES = ("artifacts.py", "config.py", "custom.py", "datasets.py", "declaration.py", "encoding.py", "errors.py", "evaluation.py", "files.py", "importing.py", "jev.py",
-                         "jobs.py", "lifecycle.py", "providers.py", "review.py", "skill.py", "spaces.py", "storage.py", "templates.py")
+                         "jobs.py", "lifecycle.py", "providers.py", "reflection_contract.py", "reflection_evidence.py", "review.py",
+                         "skill.py", "spaces.py", "storage.py", "templates.py")
 SAMPLING_NOTE = "Valores por defecto del proveedor: el motor no fija temperatura ni semilla del modelo."
 
 Launcher = Callable[[str], None]
@@ -72,6 +75,27 @@ class Gateway(Protocol):
 class _SilentLogger:
     def log(self, message: str) -> None:
         """GEPA logs candidate text and provider errors: keep them off stdout (MCP) and out of records."""
+
+
+class _TrainingBatches:
+    """One balanced minibatch per GEPA single-mutation iteration, with no padding.
+
+    The sealed trainset, seed and saved iteration reconstruct the order even mid-epoch.
+    """
+
+    def __init__(self, seed: int, maximum: int) -> None:
+        self.seed, self.maximum = seed, maximum
+
+    def next_minibatch_ids(self, loader: Any, state: Any) -> list[Any]:
+        ids = list(loader.all_ids())
+        if not ids:
+            raise JobError("No hay casos de entrenamiento para reflexión.", "empty-training")
+        count = math.ceil(len(ids) / self.maximum)
+        epoch, batch = divmod(state.i, count)
+        random.Random(f"{self.seed}:{epoch}").shuffle(ids)
+        size, extra = divmod(len(ids), count)
+        start = batch * size + min(batch, extra)
+        return ids[start:start + size + int(batch < extra)]
 
 
 _now = lifecycle.now
@@ -1344,7 +1368,9 @@ class _Run:
                                     "candidateId": None, "reason": None, "output": None}
         self.result["proposals"].append(proposal)
         try:
-            answer = self.call("reflection", self.adapter.reflection_messages(candidate, list(reflective_dataset.get(self.adapter.component, []))))
+            records = list(reflective_dataset.get(self.adapter.component, []))
+            messages = checked_messages(self.adapter, candidate, records, self.rows["train"])
+            answer = self.call("reflection", messages)
         except Exception as error:
             # GEPA swallows exceptions raised here; ``pending`` stops the search and re-raises after it.
             self.pending = error
@@ -1444,7 +1470,8 @@ class _Run:
             self.folder.mkdir(parents=True, exist_ok=True)
             self.optimize(
                 seed_candidate=self.adapter.seed(), trainset=self.rows["train"], valset=self.rows["val"], adapter=cast(Any, self),
-                max_metric_calls=self.limits["maxMetricCalls"], reflection_minibatch_size=self.limits["reflectionMinibatchSize"],
+                max_metric_calls=self.limits["maxMetricCalls"],
+                batch_sampler=_TrainingBatches(self.manifest["seed"], self.limits["reflectionMinibatchSize"]),
                 seed=self.manifest["seed"], logger=_SilentLogger(), display_progress_bar=False, raise_on_exception=True,
                 skip_perfect_score=False, use_merge=False, cache_evaluation=False, stop_callbacks=[self.should_stop],
                 run_dir=str(self.folder), callbacks=[cast(Any, self)],  # GEPA saves its state there and tells on_state_saved

@@ -46,10 +46,12 @@ que falte. Vincula cada garantía aplicable a evidencia o a un faltante concreto
 
 - **Mutabilidad:** cambia el artefacto previsto y el ejecutor consume ese cambio,
   dentro del alcance permitido; identifica original, candidato, padre y delta relativo.
-- **Capacidad y feedback:** entradas, schemas, referencias y feedback que recibe
-  el proponente alcanzan la tarea. Exige herramientas solo si la tarea las necesita.
+- **Capacidad y feedback:** comprueba los schemas y verifica o reutiliza la
+  [entrega al proponente](checks.md#entrega-al-proponente) en cada vía aplicable.
+  Exige herramientas solo si la tarea las necesita.
 - **Medida:** score y comparación usan partición, cohorte, entradas, métrica, escala,
   evaluador, modelo y candidato correctos. Un hash no prueba cohorte; NaN/inf no cumplen metas.
+  Revisa [variabilidad](checks.md#variabilidad) al comparar o repetir mediciones.
 - **Caché:** la clave separa partición, ejemplo y contexto relevante de ejecución,
   incluidos candidato, modelo y evaluación cuando puedan variar.
 - **Errores:** el fallo terminal conserva causa y estado durable a través de las capas;

@@ -43,6 +43,7 @@ from .encoding import storable
 from .errors import ContractError, Stop, WorkspaceError
 from .evaluation import JUDGE_ROLE, EvaluatorError, JudgeError, judge_messages, judge_verdict, parse_criteria
 from .providers import ProviderError
+from .reflection_evidence import bounded, execution, public
 
 CHECK_FORMAT = "gepa-adapter-check-v1"
 RESULT_KEYS = frozenset({"score", "feedback", "submetrics", "requirementsMet", "taskSuccess", "error"})
@@ -601,6 +602,41 @@ def _secrets(credentials: Mapping[str, str | None]) -> list[str]:
     return [value for value in credentials.values() if value and len(value) >= MIN_SECRET]
 
 
+def _reflection_data(adapter: CustomAdapter, value: Any, *, case_data: bool = False) -> Any:
+    """Apply the same credential masking to the sealed case and to the observed record."""
+    if hasattr(adapter, "runtime"):
+        value = _hidden(value, _secrets({key: adapter.runtime.environ.get(key) for key in adapter.hidden}))
+    return public(value, case_data=case_data)
+
+
+def reflection_targets(adapter: CustomAdapter, case: Mapping[str, Any], *, output: str | None = None) -> dict[str, Any]:
+    """Derive the same safe targets from a sealed case or an evaluation, before taking excerpts."""
+    fields = adapter.declaration["input"].get("evaluatorFields", ["expected"])
+    values = _reflection_data(adapter, {key: case[key] for key in fields if key in case}, case_data=True)
+    return {**({"expected": bounded(values["expected"])} if "expected" in values else {}),
+            **(_difference(values, output) if output is not None else {}),
+            "evaluatorFields": {key: bounded(value, 512) for key, value in values.items() if key != "expected"}}
+
+
+def _difference(values: Mapping[str, Any], output: str) -> dict[str, Any]:
+    """Localize textual differences before clipping. Only the evaluator decides what a field means."""
+    details: dict[str, Any] = {}
+    for key, value in values.items():
+        text = value if isinstance(value, str) else canonical_json(value)
+        expected = key == "expected"
+        clipped = max(len(text), len(output)) > MAX_REFLECTED if expected else len(text) > 512
+        if not clipped or text == output:
+            continue
+        offset = next((i for i, (a, b) in enumerate(zip(text, output)) if a != b), min(len(text), len(output)))
+        window = slice(max(0, offset - 80), offset + 80)
+        view = {"offset": offset, "observed": output[window], "expected" if expected else "field": text[window]}
+        if expected:
+            details["difference"] = view
+        else:
+            details.setdefault("fieldComparisons", {})[key] = view
+    return details
+
+
 def _redact(error: BaseException, secrets: Sequence[str]) -> None:
     """Replace every credential value in ``error``'s message, so no error, event or stored record quotes one."""
     error.args = tuple(_hidden(arg, secrets) if isinstance(arg, str) else arg for arg in error.args)
@@ -669,7 +705,7 @@ class CustomAdapter:
     @property
     def modules(self) -> tuple[str, ...]:
         """The engine code an approval holds for: this runtime, the judge, the workspaces and the artifact's surface (the adapter's own code has its hash)."""
-        return ("custom.py", "declaration.py", "evaluation.py", "spaces.py", Path(inspect.getfile(type(self.surface))).name)
+        return ("custom.py", "declaration.py", "evaluation.py", "reflection_evidence.py", "spaces.py", Path(inspect.getfile(type(self.surface))).name)
 
     @property
     def metric_label(self) -> str:
@@ -844,10 +880,29 @@ class CustomAdapter:
     # Reflection -------------------------------------------------------------------------
 
     def reflective_record(self, result: Mapping[str, Any]) -> dict[str, Any]:
-        """What the reflection learns from one training case: what the executor received, the score and the evaluator's feedback."""
-        return {"caseId": result["caseId"], "input": result["input"], "score": result["score"],
-                "feedback": result["feedback"], **({"requirementsMet": result["requirementsMet"]} if "requirementsMet" in result else {}),
-                "submetrics": result["submetrics"], "output": _clip(result["output"], MAX_REFLECTED), "error": result["error"]}
+        """Include the training targets only after execution, even with generic feedback."""
+        # The display text can end at MAX_OUTPUT while the stored observation still has the full answer.
+        observation = result.get("observation", {})
+        output = observation.get("output", result["output"])
+        incomplete = bool(observation.get("omitted"))
+        if "output" not in observation and observation and output.startswith("{"):
+            output = canonical_json(_reflection_data(self, observation))
+        else:
+            if "output" not in observation and len(output) == MAX_OUTPUT + 1 and output.endswith("…"):
+                incomplete = True
+            output = _reflection_data(self, output)
+        row = {"caseId": result["caseId"], "score": result["score"],
+               "feedback": result["feedback"],
+               **({"requirementsMet": result["requirementsMet"]} if "requirementsMet" in result else {}),
+               "submetrics": result["submetrics"], "error": result.get("error")}
+        safe = _reflection_data(self, row)
+        safe["input"] = _reflection_data(self, result["input"], case_data=True)
+        targets = reflection_targets(self, result, output=None if incomplete else output)
+        if incomplete:
+            safe["outputIncomplete"] = True
+        safe["output"] = bounded(output, MAX_REFLECTED)
+        timing = execution({"error": safe["error"], "steps": result.get("steps", []), "latencyMs": result.get("latencyMs")})
+        return {**safe, **timing, **targets}
 
     def reflection_messages(self, candidate: Mapping[str, str], records: Sequence[Mapping[str, Any]]) -> list[dict[str, str]]:
         declared = self.declaration

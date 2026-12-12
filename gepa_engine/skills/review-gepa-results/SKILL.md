@@ -101,6 +101,10 @@ vería qué hiciste.
      original. Si se conservó el original y `completeness.finalCheck` es `skipped`,
      explica que el test sigue sin observarse; no lo presentes como resultado
      nulo ni como prueba de igualdad.
+   - Revisa la [variabilidad](../preflight-gepa-experiment/checks.md#variabilidad)
+     con los registros existentes. Separa el efecto observable del cambio
+     de la diferencia de puntuación. Describe un control pendiente solo si
+     resolvería una decisión, sin ejecutarlo durante la revisión.
 4. **Presentar la recomendación** con `recommendation.message` como mensaje
    principal. Su `reason` es uno de estos:
 
@@ -132,7 +136,8 @@ vería qué hiciste.
    (paso 6), antes de exportar, los casos donde el candidato mejora: los id de
    `better` en `vsOriginal.test` y en `vsOriginal.validation`. Una partición en
    `null` no tiene casos comunes con el original; si no queda ningún caso que
-   abrir, dilo. Así la persona ve si ese cambio explica la mejora.
+   abrir, dilo. Identifica qué comportamiento cambió y qué explicaciones
+   siguen abiertas.
 
    `recommendation` es la del motor: preséntala tal cual, y el cambio como
    información. No hay umbral fijo: la valoración del cambio es de la persona.
@@ -155,6 +160,10 @@ vería qué hiciste.
    modelos, comandos y notas del caso, en orden). Un caso con
    `requirementsMet: false` puntúa 0 aunque el juez le diera buena nota. El paso
    termina cuando cada caso que la persona preguntó tiene su explicación.
+   Si investigas qué pudo aprender la reflexión, contrasta los registros
+   guardados con la [entrega al proponente](../preflight-gepa-experiment/checks.md#entrega-al-proponente).
+   Indica qué llegó, qué se perdió y qué queda sin verificar. Mantén separada
+   la evidencia que solo vio el evaluador.
 7. **Exportar** solo si la persona lo decide, ya sabiendo qué cambió el
    candidato (paso 5), y el candidato tiene `exportable: true`, con el
    `export.cli` o `export.tool` del informe. Usa una carpeta nueva.

@@ -111,7 +111,10 @@ GEPA guardan ahí también sus solicitudes al motor.
 6. **Resumir** a la persona: qué quedó listo, qué modelos elegidos usará cada rol, dónde
    se guardan los datos y cuáles son las carpetas de plantillas y de
    adaptadores. No incluyas credenciales ni valores de variables de entorno en
-   el resumen.
+   el resumen. Si se usará reflexión, deja identificados el destino autorizado
+   y los límites efectivos conocidos por rol. Una conexión operativa deja por
+   comprobar la [entrega al proponente](../preflight-gepa-experiment/checks.md#entrega-al-proponente)
+   en el preflight del experimento.
 
 ## Reglas
 

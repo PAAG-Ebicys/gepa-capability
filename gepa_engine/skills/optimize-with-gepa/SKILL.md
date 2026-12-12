@@ -129,6 +129,9 @@ evaluador consulta un juez, `judge`).
    dejar tiempo para la comprobación final. Convierte un porcentaje en número de
    aciertos solo cuando la métrica principal es exactitud. Advierte si la meta
    ya la cumple el original: eso puede parar la búsqueda inmediatamente.
+   Antes de presupuestar repeticiones, aplica la comprobación de
+   [variabilidad](../preflight-gepa-experiment/checks.md#variabilidad)
+   para identificar mediciones reutilizables y costes inevitables.
    Listo cuando la persona conoce los modelos y límites efectivos del trabajo.
 4. **Comprobar e iniciar el trabajo.** Aplica o reutiliza
    [preflight-gepa-experiment](../preflight-gepa-experiment/SKILL.md) con los
@@ -158,6 +161,13 @@ evaluador consulta un juez, `judge`).
    mejora. Si la selección conserva el original, el trabajo omite `test` para
    reservarlo para una búsqueda futura. Informa del progreso cuando la persona
    lo pida, no en cada consulta.
+   - En la **primera reflexión observable**, resuelve los pendientes de
+     [entrega al proponente](../preflight-gepa-experiment/checks.md#entrega-al-proponente)
+     con la solicitud y el recibo autorizados. Si aparece un fallo de
+     entrenamiento, verifica allí el diagnóstico del paso afectado.
+     Registra la evidencia o la brecha en el informe de preflight. Si solo
+     observas eventos de progreso, deja la entrega sin verificar. Comunica
+     cualquier pérdida crítica y no inicies otro intento hasta resolverla.
    - **Cancelar** solo cuando la persona lo pida. Un trabajo en curso responde
      con `cancelRequested` y se detiene antes de su siguiente llamada: sigue
      consultando hasta `cancelled`.
